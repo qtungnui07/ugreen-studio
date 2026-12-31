@@ -16,3 +16,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Local showcase renders and reference media
+/*.mp3
+/*.mp4
