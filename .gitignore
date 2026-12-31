@@ -8,6 +8,7 @@ node_modules/
 apps/desktop/dist/
 apps/desktop/.vite/
 apps/desktop/src-tauri/gen/
+/dist/
 
 # OS / editors
 .DS_Store
