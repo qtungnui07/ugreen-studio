@@ -63,9 +63,9 @@ export function About({ controller }: { controller: DeviceController }) {
           </div>
 
           <dl className="mt-5">
-            <InfoRow label="Application version">{appInfo?.appVersion ?? "0.1.0"}</InfoRow>
+            <InfoRow label="Application version">{appInfo?.appVersion ?? "–"}</InfoRow>
             <InfoRow label="Protocol implementation version" mono>
-              {appInfo?.protocolVersion ?? "0.1.0"}
+              {appInfo?.protocolVersion ?? "–"}
             </InfoRow>
             <InfoRow label="Target device">{appInfo?.targetDevice ?? "UGREEN HiTune Max5c"}</InfoRow>
             <InfoRow label="Hardware ID" mono>

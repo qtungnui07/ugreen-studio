@@ -102,3 +102,6 @@ jobs:
             - Preferences are stored in `%APPDATA%\app.ugreenstudio.desktop\preferences.json`.
             - Pair the HiTune Max5c in Windows Settings first; the app opens its own
               Bluetooth Classic RFCOMM control channel to the paired device.
+            - New: startup reconnect, animated 3D headphones, output spectrum and ten-band EQ.
+            - Custom EQ previews local files. System-wide EQ requires separate Equalizer APO
+              setup on the playback device and an `Include: UGREEN-Studio.txt` directive.
