@@ -1,0 +1,31 @@
+[package]
+name = "bluetooth-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Transport abstraction and platform RFCOMM/discovery implementations for UGREEN Studio."
+
+[dependencies]
+shared-models = { path = "../shared-models" }
+hp203-protocol = { path = "../hp203-protocol" }
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Devices_Bluetooth",
+    "Win32_Networking_WinSock",
+] }
+winreg = "0.56"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSString", "NSObject"] }
+objc2-io-bluetooth = { version = "0.3", features = [
+    "Bluetooth",
+    "IOBluetoothDevice",
+    "IOBluetoothObject",
+    "IOBluetoothRFCOMMChannel",
+    "IOBluetoothTypes",
+] }
