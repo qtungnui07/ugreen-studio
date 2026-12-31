@@ -1,0 +1,14 @@
+[package]
+name = "hp203-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Clean-room UG1 protocol codec for the UGREEN HiTune Max5c (HP203) over Bluetooth Classic RFCOMM."
+
+[dependencies]
+shared-models = { path = "../shared-models" }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"

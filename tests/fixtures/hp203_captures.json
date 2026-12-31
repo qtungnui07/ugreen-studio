@@ -1,0 +1,55 @@
+{
+  "source": "Live HP203 (UGREEN HiTune Max5c) captured over Bluetooth Classic RFCOMM channel 1 on Windows 11 x64",
+  "captured_at": "2026-12-31",
+  "device_address": "18:E4:F4:1E:B4:E8",
+  "requests": {
+    "get_status": "aa bb cc 04 01 00 31 91",
+    "get_version": "aa bb cc 01 01 00 21 90",
+    "get_devices": "aa bb cc 0d 01 00 e1 93",
+    "set_anc_deep": "aa bb cc 09 01 a1 61 ea",
+    "set_anc_off": "aa bb cc 09 01 d0 a1 ce",
+    "set_eq_pop": "aa bb cc 05 01 03 20 50",
+    "set_game_on": "aa bb cc 08 01 01 30 52",
+    "set_game_off": "aa bb cc 08 01 00 f1 92",
+    "set_spatial_on": "aa bb cc 12 01 01 11 95",
+    "set_spatial_off": "aa bb cc 12 01 00 d0 55"
+  },
+  "responses": {
+    "status": {
+      "hex": "dd ee ff 04 01 16 28 ff ff a1 00 01 01 00 08 00 00 07 00 00 00 00 00 00 00 09 00 00 64 02",
+      "crc": "crc16_ccitt_false valid",
+      "decoded": {
+        "battery_percent": 40,
+        "anc_wire": "a1",
+        "anc": "Deep",
+        "eq_code": 0,
+        "eq": "Classic",
+        "dual_link": true,
+        "game_mode": true,
+        "high_quality_flag": false,
+        "prompt_volume": 9,
+        "spatial_audio": false,
+        "voice_prompt": "English"
+      }
+    },
+    "version": {
+      "hex": "dd ee ff 01 01 06 00 05 07 00 00 00 dd 67",
+      "crc": "crc16_ccitt_false valid",
+      "payload_hex": "00 05 07 00 00 00",
+      "candidate_version": "5.7.0 (layout unconfirmed)"
+    },
+    "device_list": [
+      {
+        "hex": "dd ee ff 0d 01 0e 02 01 51 54 49 54 50 43 ec 2e 75 10 a8 c0 8b 21",
+        "crc": "frame-final 2 bytes are an opaque trailer, NOT a valid CRC",
+        "decoded": { "total": 2, "index": 1, "name": "QTITPC", "address": "C0:A8:10:75:2E:EC" }
+      },
+      {
+        "hex": "dd ee ff 0d 01 0e 02 02 71 74 69 74 70 63 66 fb 38 94 7a ac e3 89",
+        "crc": "frame-final 2 bytes are an opaque trailer, NOT a valid CRC",
+        "decoded": { "total": 2, "index": 2, "name": "qtitpc", "address": "AC:7A:94:38:FB:66" }
+      }
+    ]
+  },
+  "note": "MAC bytes in device-list payloads are stored in reverse order. No push notifications (85 86 87) were observed live."
+}
