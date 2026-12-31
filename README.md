@@ -44,7 +44,20 @@ Full evidence levels and packet captures: [`docs/protocol-research.md`](docs/pro
 
 ## Installation
 
-Download or build an installer (see below):
+### Windows portable exe (nothing to install)
+
+Grab `UGREEN-Studio-0.1.0-windows-x64-portable.exe` from the
+[latest release](https://github.com/qtungnui07/ugreen-studio/releases) — or
+from the `UGREEN-Studio-windows-x64-portable` artifact of the latest
+**Build portable Windows exe** workflow run — and double-click it. No installer,
+no admin rights, no registry entries; the single exe embeds the UI and the Rust
+backend. Preferences are written to
+`%APPDATA%\app.ugreenstudio.desktop\preferences.json`.
+
+Requires the Microsoft Edge WebView2 Runtime, which is preinstalled on Windows
+11 and current Windows 10.
+
+### Installers (optional)
 
 * **Windows**: `UGREEN Studio_0.1.0_x64-setup.exe` (NSIS, per-user, no admin) or
   `UGREEN Studio_0.1.0_x64_en-US.msi` from `target/release/bundle/`.
@@ -132,6 +145,22 @@ cd apps\desktop
 npm install
 npm run tauri build
 ```
+
+For the portable exe only (skips the NSIS/MSI bundling and needs neither the
+WiX toolset nor NSIS):
+
+```powershell
+cd apps\desktop
+npm run tauri build -- --no-bundle
+# -> target\release\ugreen-studio.exe, single standalone file
+```
+
+CI does the same in
+[`.github/workflows/build-windows-exe.yml`](.github/workflows/build-windows-exe.yml):
+on every push to `main` it runs the frontend checks and Rust tests, builds the
+release exe without installers, and uploads
+`UGREEN-Studio-windows-x64-portable` as a downloadable artifact. Pushing a `v*`
+tag additionally attaches the exe to a GitHub release.
 
 Details, troubleshooting and permissions: [`docs/windows-setup.md`](docs/windows-setup.md).
 

@@ -68,6 +68,33 @@ Outputs (workspace target directory):
 The NSIS installer is configured for `currentUser` install mode (no admin
 rights required).
 
+### Portable exe (no installer)
+
+```powershell
+cd apps\desktop
+npm install
+npm run tauri build -- --no-bundle
+```
+
+This produces only `target\release\ugreen-studio.exe`: one standalone file with
+the frontend embedded (no side-by-side `dist` folder, no runtime DLLs from the
+repo, no installer). Copy it anywhere and double-click it. It needs the Edge
+WebView2 Runtime, preinstalled on Windows 11 and current Windows 10.
+
+Preferences live in `%APPDATA%\app.ugreenstudio.desktop\preferences.json`, so
+the exe itself stays self-contained and leaves nothing next to it.
+
+### Continuous integration
+
+`.github/workflows/build-windows-exe.yml` builds this portable exe on
+`windows-latest` for every push to `main` and every `v*` tag:
+
+1. `npm ci`, `npm run typecheck`, `npm run lint`
+2. `cargo test --workspace --locked`
+3. `npm run tauri build -- --no-bundle`
+4. uploads `UGREEN-Studio-windows-x64-portable` as a workflow artifact and,
+   on tags, attaches the exe to the GitHub release.
+
 ## Bluetooth troubleshooting
 
 | Symptom | Check |
