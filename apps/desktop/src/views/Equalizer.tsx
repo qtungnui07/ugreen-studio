@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Check, Info, Loader2, SlidersHorizontal } from "lucide-react";
+import { Check, Loader2, SlidersHorizontal } from "lucide-react";
+import { CustomEq } from "./CustomEq";
 import { Panel, PageHeader, Note, DisconnectedNotice, SkeletonLine } from "@/components/Panel";
 import { Badge } from "@/components/ui/badge";
 import type { DeviceController } from "@/hooks/useDevice";
@@ -28,8 +29,9 @@ export function Equalizer({ controller }: { controller: DeviceController }) {
       <PageHeader
         eyebrow="Equalizer"
         title="Sound profile"
-        description="Pick one of the eight on-device EQ presets. Selection is sent to the headphones and verified by reading the status back."
+        description="Preview a custom mix locally or choose one of eight presets stored on your headphones. Both effects can stack."
       />
+      <CustomEq key={snapshot?.connection.address ?? 'local'} device={snapshot?.connection.address ?? 'local'} />
 
       {!connected ? <DisconnectedNotice /> : null}
 
@@ -123,18 +125,6 @@ export function Equalizer({ controller }: { controller: DeviceController }) {
             </Note>
           ) : null}
 
-          <Panel className="mt-5">
-            <div className="flex items-start gap-3">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" />
-              <div>
-                <div className="text-[13px] font-medium text-ink">Custom equalizer — Not yet supported</div>
-                <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-ink-dim">
-                  The UG1 protocol exposes the eight fixed presets only. No verified command for band gains exists in any
-                  inspected source, so no custom curve editor is shown.
-                </p>
-              </div>
-            </div>
-          </Panel>
         </div>
       ) : null}
 
@@ -183,6 +173,7 @@ function EqCurve({ curve, active }: { curve: number[]; active: boolean }) {
     >
       <line x1="0" y1={mid} x2={width} y2={mid} stroke="currentColor" className="text-line-strong" strokeWidth="0.75" strokeDasharray="2 3" />
       <polyline
+        pathLength={1}
         points={points}
         fill="none"
         stroke="currentColor"
