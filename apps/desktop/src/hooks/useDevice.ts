@@ -29,6 +29,8 @@ export function useDevice() {
   const [error, setError] = useState<AppError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const pendingRef = useRef<string | null>(null);
+  const startupChecked = useRef(false);
+  const startupScan = useRef(false);
 
   useEffect(() => {
     let disposed = false;
@@ -100,7 +102,8 @@ export function useDevice() {
   const dismissError = useCallback(() => setError(null), []);
   const dismissNotice = useCallback(() => setNotice(null), []);
 
-  const scan = useCallback(async (includeSimulator: boolean) => {
+  const scan = useCallback(async (includeSimulator: boolean, startup = false) => {
+    startupScan.current = startup;
     setScanning(true);
     setScanned(true);
     setError(null);
@@ -108,20 +111,23 @@ export function useDevice() {
     try {
       const found = await api.scanDevices(includeSimulator);
       setDevices(found);
-      if (found.length === 0) {
+      if (!startup && found.length === 0) {
         setNotice(
           "No HiTune Max5c found. Pair the headphones in Windows Bluetooth settings first, then scan again.",
         );
       }
+      return found;
     } catch (e) {
       setDevices([]);
       setError(normalizeError(e));
+      return [];
     } finally {
       setScanning(false);
     }
   }, []);
 
   const stopScan = useCallback(async () => {
+    startupScan.current = false;
     try {
       await api.stopScan();
     } catch {
@@ -131,6 +137,7 @@ export function useDevice() {
 
   const connect = useCallback(
     async (address: string, name: string | null) => {
+      startupScan.current = false;
       setNotice(null);
       const ok = await run("Connecting", () => api.connectDevice(address, name));
       if (ok) setNotice(null);
@@ -139,7 +146,30 @@ export function useDevice() {
     [run],
   );
 
+  useEffect(() => {
+    if (!snapshot) return;
+    const { phase, autoReconnect } = snapshot.connection;
+    const eligible = phase === "disconnected" && autoReconnect;
+    if (!eligible) startupScan.current = false;
+    if (startupChecked.current) return;
+    startupChecked.current = true;
+    if (!eligible || scanned || pendingRef.current) return;
+
+    void scan(false, true).then((found) => {
+      if (!startupScan.current) return;
+      startupScan.current = false;
+      const paired = found.filter((device) => device.paired && !device.mock);
+      const [target] = paired;
+      if (target && paired.length === 1) {
+        void connect(target.address, target.name);
+      } else if (paired.length > 1) {
+        setNotice("Multiple paired headphones found. Choose one in Connect headphones.");
+      }
+    });
+  }, [snapshot, scanned, scan, connect]);
+
   const disconnect = useCallback(async () => {
+    startupScan.current = false;
     await run("Disconnecting", () => api.disconnectDevice());
   }, [run]);
 
@@ -177,6 +207,7 @@ export function useDevice() {
 
   const setAutoReconnect = useCallback(
     async (enabled: boolean) => {
+      if (!enabled) startupScan.current = false;
       await run("Reconnect preference", () => api.setAutoReconnect(enabled));
     },
     [run],
