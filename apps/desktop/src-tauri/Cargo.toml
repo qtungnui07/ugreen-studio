@@ -1,0 +1,28 @@
+[package]
+name = "ugreen-studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "UGREEN Studio — desktop companion for the UGREEN HiTune Max5c (HP203)."
+default-run = "ugreen-studio"
+
+[lib]
+name = "ugreen_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+shared-models = { path = "../../../crates/shared-models" }
+hp203-protocol = { path = "../../../crates/hp203-protocol" }
+bluetooth-core = { path = "../../../crates/bluetooth-core" }
+device-manager = { path = "../../../crates/device-manager" }
+
+[features]
+# Custom protocol for production builds.
+custom-protocol = ["tauri/custom-protocol"]

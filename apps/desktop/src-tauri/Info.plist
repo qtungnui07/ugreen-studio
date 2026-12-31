@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>UGREEN Studio uses Bluetooth to connect to your UGREEN HiTune Max5c headphones and control noise cancellation, equalizer presets and audio settings.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>UGREEN Studio uses Bluetooth to connect to your UGREEN HiTune Max5c headphones and control noise cancellation, equalizer presets and audio settings.</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+</dict>
+</plist>

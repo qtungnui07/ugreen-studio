@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capabilities for the UGREEN Studio main window: core APIs and events only. Bluetooth runs entirely in the Rust backend, so no shell or filesystem permissions are granted.",
+  "windows": ["main"],
+  "permissions": ["core:default", "core:event:default", "core:window:allow-start-dragging"]
+}
