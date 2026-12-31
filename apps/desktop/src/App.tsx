@@ -32,7 +32,7 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={250}>
       <div className="app-bg h-full overflow-y-auto text-ink">
-        <main className="mx-auto flex min-h-full w-full max-w-[1100px] flex-col gap-3 p-5">
+        <main className="mx-auto flex min-h-full w-full max-w-[1100px] flex-col gap-3 p-5 lg:has-[.sky-stage]:max-w-[1600px]">
           <NavStrip current={view} onNavigate={setView} onOpenConnect={openConnect} controller={controller} />
 
           {(controller.error || controller.notice) && (
