@@ -5,6 +5,8 @@
 //! flagged as such). No command fabricates a successful result.
 
 use device_manager::DeviceManager;
+mod custom_eq;
+mod spectrum;
 use shared_models::{
     AncMode, AppError, AppInfo, BatteryInfo, ConnectionStatus, DeviceInfo, DeviceSnapshot,
     DeviceState, DiscoveredDevice, DualLinkState, EqPreset, FeatureSupport,
@@ -189,6 +191,8 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            custom_eq::windows_eq,
+            spectrum::output_bands,
             scan_devices,
             stop_scan,
             connect_device,

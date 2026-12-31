@@ -23,6 +23,10 @@ hp203-protocol = { path = "../../../crates/hp203-protocol" }
 bluetooth-core = { path = "../../../crates/bluetooth-core" }
 device-manager = { path = "../../../crates/device-manager" }
 
+[target.'cfg(windows)'.dependencies]
+cpal = "0.15.3"
+rustfft = "6"
+
 [features]
 # Custom protocol for production builds.
 custom-protocol = ["tauri/custom-protocol"]
