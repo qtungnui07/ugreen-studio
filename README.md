@@ -46,7 +46,7 @@ Full evidence levels and packet captures: [`docs/protocol-research.md`](docs/pro
 
 ### Windows portable exe (nothing to install)
 
-Grab `UGREEN-Studio-0.2.0-windows-x64-portable.exe` from the
+Grab `UGREEN-Studio-0.3.0-windows-x64-portable.exe` from the
 [latest release](https://github.com/qtungnui07/ugreen-studio/releases/latest) — or
 from the `UGREEN-Studio-windows-x64-portable` artifact of the latest
 **Build portable Windows exe** workflow run — and double-click it. No installer,
@@ -59,9 +59,9 @@ Requires the Microsoft Edge WebView2 Runtime, which is preinstalled on Windows
 
 ### Installers (optional)
 
-* **Windows**: `UGREEN Studio_0.2.0_x64-setup.exe` (NSIS, per-user, no admin) or
-  `UGREEN Studio_0.2.0_x64_en-US.msi` from `target/release/bundle/`.
-* **macOS**: `UGREEN Studio_0.2.0_<arch>.dmg` from
+* **Windows**: `UGREEN Studio_0.3.0_x64-setup.exe` (NSIS, per-user, no admin) or
+  `UGREEN Studio_0.3.0_x64_en-US.msi` from `target/release/bundle/`.
+* **macOS**: `UGREEN Studio_0.3.0_<arch>.dmg` from
   `target/release/bundle/dmg/`.
 
 Before first use, pair the headphones in **Windows Settings → Bluetooth &
