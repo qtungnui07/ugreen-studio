@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { AlertTriangle, Info, X } from "lucide-react";
 import { NavStrip, type ViewId } from "@/components/NavStrip";
 import { ConnectPanel } from "@/components/ConnectPanel";
@@ -11,29 +12,64 @@ import { Audio } from "@/views/Audio";
 import { DeviceSettings } from "@/views/DeviceSettings";
 import { About } from "@/views/About";
 
+import { loadProfile, saveProfile, models, type Profile } from "@/lib/models";
+import { PreviewStudio, Setup } from "@/views/Setup";
+
 export default function App() {
-  const controller = useDevice();
+  const [profile, setProfile] = useState(() => loadProfile());
+  const [editing, setEditing] = useState(false);
+  if (!profile || editing) return <Setup current={profile} cancel={() => setEditing(false)} done={next => {
+    saveProfile(next);
+    setProfile(next);
+    setEditing(false);
+  }} />;
+  return <div className="flex h-full flex-col bg-canvas">
+    <div className="flex shrink-0 justify-center py-1 text-xs text-ink-dim">
+      <button className="rounded-full px-4 py-1 hover:bg-panel-2" onClick={() => setEditing(true)}>{models[profile.model]} &middot; {profile.finish} &middot; <span className="text-accent">Devices &amp; color</span></button>
+    </div>
+    <div className="min-h-0 flex-1">{profile.model === "max5c" ? <MaxStudio profile={profile}/> : <TooltipProvider><PreviewStudio profile={profile}/></TooltipProvider>}</div>
+  </div>;
+}
+
+function MaxStudio({ profile }: { profile: Profile }) {
+  const [usbOutput, setUsbOutput] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let stopped = false;
+    let timer: number | undefined;
+    async function scan() {
+      const output = await invoke<string | null>("max5c_usb").catch(() => undefined);
+      if (stopped) return;
+      setUsbOutput(previous => output === undefined ? previous ?? null : output);
+      timer = window.setTimeout(scan, 2000);
+    }
+    void scan();
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, []);
+  const controller = useDevice(usbOutput === undefined ? undefined : usbOutput !== null, profile.address);
+  const wired = !!usbOutput && !controller.connected;
   const [view, setView] = useState<ViewId>("overview");
   const [connectOpen, setConnectOpen] = useState(false);
   const [includeSimulator, setIncludeSimulator] = useState(false);
 
+  useEffect(() => {
+    if (wired && (view === "noise" || view === "audio")) setView("overview");
+  }, [wired, view]);
   const openConnect = useCallback(() => setConnectOpen(true), []);
   const closeConnect = useCallback(() => setConnectOpen(false), []);
-
-  // Game mode shifts the whole accent palette to violet (design behaviour).
-  const gameActive = controller.connected && Boolean(controller.snapshot?.state?.audio.gameMode);
-  useEffect(() => {
-    const root = document.documentElement;
-    if (gameActive) root.setAttribute("data-game", "");
-    else root.removeAttribute("data-game");
-    return () => root.removeAttribute("data-game");
-  }, [gameActive]);
 
   return (
     <TooltipProvider delayDuration={250}>
       <div className="app-bg h-full overflow-y-auto text-ink">
-        <main className="mx-auto flex min-h-full w-full max-w-[1100px] flex-col gap-3 p-5 lg:has-[.sky-stage]:max-w-[1600px]">
-          <NavStrip current={view} onNavigate={setView} onOpenConnect={openConnect} controller={controller} />
+        <main className="mx-auto flex min-h-full w-full max-w-[1100px] flex-col gap-3 p-5 lg:has-[.studio-stage]:max-w-[1600px]">
+          <NavStrip current={view} onNavigate={setView} onOpenConnect={openConnect} controller={controller} usb={!!usbOutput} />
+          {usbOutput && (!wired || view !== "overview") && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-accent/20 bg-accent/5 px-4 py-2 text-xs text-ink-dim">
+              <strong className="text-accent">Max5c · USB audio</strong>
+              <span>Windows default: {usbOutput}</span>
+              {!controller.connected && <span>Bluetooth required for battery, ANC and hardware presets.</span>}
+              {view !== "equalizer" && <button className="focus-ring ml-auto text-accent" onClick={() => setView("equalizer")}>Custom EQ →</button>}
+            </div>
+          )}
 
           {(controller.error || controller.notice) && (
             <div className="flex flex-col gap-2">
@@ -80,11 +116,11 @@ export default function App() {
           )}
 
           {view === "overview" ? (
-            <Overview controller={controller} onOpenConnect={openConnect} />
+            <Overview profile={profile} controller={controller} onOpenConnect={openConnect} usbOutput={usbOutput} openEq={() => setView("equalizer")} />
           ) : (
             <div key={view} className="rise flex-1">
               {view === "noise" ? <NoiseControl controller={controller} /> : null}
-              {view === "equalizer" ? <Equalizer controller={controller} /> : null}
+              {view === "equalizer" ? <Equalizer controller={controller} wired={wired} /> : null}
               {view === "audio" ? <Audio controller={controller} /> : null}
               {view === "device" ? <DeviceSettings controller={controller} /> : null}
               {view === "about" ? <About controller={controller} /> : null}

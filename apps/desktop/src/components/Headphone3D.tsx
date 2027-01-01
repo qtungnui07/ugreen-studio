@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { invoke } from "@tauri-apps/api/core";
-import { buildMax5c } from "./max5c";
+import { buildProfile } from "./variants";
+import type { Profile } from "@/lib/models";
 import type { AncMode, EqPreset } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -13,12 +14,14 @@ import { cn } from "@/lib/utils";
  * but never invents or displays a measurement. Only the effects use the theme accent.
  */
 export function Headphone3D({
+  profile: { model: id, finish },
   className,
   noise,
   eq,
   gameMode,
   spatialAudio,
 }: {
+  profile: Profile;
   className?: string;
   /** `null` while disconnected or before the first status read. */
   noise: AncMode | null;
@@ -82,7 +85,7 @@ export function Headphone3D({
       return mesh;
     };
 
-    const model = buildMax5c(hp);
+    const model = buildProfile(hp, { model: id, finish });
 
     // Sound-wave rings travelling around the headband.
     const WAVE_COUNT = 7;
@@ -113,9 +116,20 @@ export function Headphone3D({
     const domeMaterial = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0 });
     const dome = add(new THREE.IcosahedronGeometry(2.25, 2), domeMaterial, scene);
 
-    // Orbiting point shown when spatial audio is on.
-    const orb = add(new THREE.SphereGeometry(0.12, 20, 20), glow, scene);
-    orb.visible = false;
+    const orbits = [-0.58, 0, 0.58].map(tilt => {
+      const group = new THREE.Group();
+      group.rotation.z = tilt;
+      group.rotation.x = 0.12;
+      const track = add(new THREE.TorusGeometry(2.42, 0.006, 6, 128),
+        new THREE.MeshBasicMaterial({ color: 0xbcdfff, transparent: true, opacity: 0.32 }), group);
+      track.rotation.x = Math.PI / 2;
+      const point = add(new THREE.SphereGeometry(0.055, 16, 16), glow, group);
+      add(new THREE.SphereGeometry(0.125, 16, 16), new THREE.MeshBasicMaterial({
+        color: 0xbdffd8, transparent: true, opacity: 0.18, depthWrite: false,
+      }), point);
+      scene.add(group);
+      return { group, point };
+    });
 
     // Ambient dust.
     const dustPositions = new Float32Array(1500 * 3);
@@ -124,7 +138,7 @@ export function Headphone3D({
     }
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
-    const dustMaterial = new THREE.PointsMaterial({ size: 0.025, transparent: true, opacity: 0.6 });
+    const dustMaterial = new THREE.PointsMaterial({ size: 0.025, transparent: true, opacity: 0.26 });
     const dust = new THREE.Points(dustGeometry, dustMaterial);
     scene.add(dust);
 
@@ -215,7 +229,7 @@ export function Headphone3D({
       }
 
       hp.rotation.y = rotationY + (calm || dragX !== null ? 0 : Math.sin(t * 0.5) * 0.09);
-      model.led.color.setHex(current.noise === null ? 0x111215 : 0x74cfff);
+      model.led.color.setHex(current.noise === null ? 0x111215 : 0xbdffd8);
       hp.position.y = calm ? 0 : Math.sin(t * 1.4) * 0.07;
       hp.scale.setScalar(1 + Math.sin(kickRef.current * Math.PI) * 0.08);
 
@@ -269,11 +283,14 @@ export function Headphone3D({
         bar.position.y = -1.7 + bar.scale.y / 2;
       }
 
-      domeMaterial.opacity += (profile.domeOpacity * 0.45 - domeMaterial.opacity) * 0.08;
+      domeMaterial.opacity += (profile.domeOpacity * 0.14 - domeMaterial.opacity) * 0.08;
       dome.rotation.y = audioTime * 0.15;
 
-      orb.visible = current.spatialAudio;
-      orb.position.set(Math.cos(audioTime * 2) * 2.6, Math.sin(audioTime * 3) * 0.7, Math.sin(audioTime * 2) * 2.6);
+      orbits.forEach(({ group, point }, index) => {
+        group.visible = current.spatialAudio;
+        const angle = (calm ? 0 : audioTime * 1.6) + index * Math.PI * 2 / 3;
+        point.position.set(Math.cos(angle) * 2.42, 0, Math.sin(angle) * 2.42);
+      });
 
       dust.rotation.y = t * 0.03;
 
@@ -308,7 +325,7 @@ export function Headphone3D({
       renderer.forceContextLoss();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
     };
-  }, []);
+  }, [id, finish]);
 
   if (unavailable) {
     return (

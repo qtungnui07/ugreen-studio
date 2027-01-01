@@ -336,6 +336,14 @@ fn wide_to_string(wide: &[u16]) -> String {
 pub fn discover_platform_devices(
     cancel: &AtomicBool,
 ) -> Result<Vec<DiscoveredDevice>, TransportError> {
+    Ok(enumerate_audio(cancel, false)?.into_iter().map(|(d, _)| d).collect())
+}
+
+pub fn discover_audio() -> Result<Vec<(DiscoveredDevice, bool)>, TransportError> {
+    enumerate_audio(&AtomicBool::new(false), true)
+}
+
+fn enumerate_audio(cancel: &AtomicBool, all: bool) -> Result<Vec<(DiscoveredDevice, bool)>, TransportError> {
     unsafe {
         let radio_params = BLUETOOTH_FIND_RADIO_PARAMS {
             dwSize: size_of::<BLUETOOTH_FIND_RADIO_PARAMS>() as u32,
@@ -348,12 +356,12 @@ pub fn discover_platform_devices(
             ));
         }
 
-        let mut found: Vec<DiscoveredDevice> = Vec::new();
+        let mut found: Vec<(DiscoveredDevice, bool)> = Vec::new();
         let search = BLUETOOTH_DEVICE_SEARCH_PARAMS {
             dwSize: size_of::<BLUETOOTH_DEVICE_SEARCH_PARAMS>() as u32,
             fReturnAuthenticated: 1,
             fReturnRemembered: 1,
-            fReturnUnknown: 0,
+            fReturnUnknown: i32::from(all),
             fReturnConnected: 1,
             fIssueInquiry: 1,
             cTimeoutMultiplier: 3,
@@ -369,7 +377,9 @@ pub fn discover_platform_devices(
                     break;
                 }
                 let name = wide_to_string(&info.szName);
-                if is_hp203_name(&name) {
+                // Bluetooth Class of Device: major class Audio/Video.
+                let audio = info.ulClassofDevice & 0x1f00 == 0x0400;
+                if is_hp203_name(&name) || (all && (audio || name.to_lowercase().contains("hitune"))) {
                     let raw = info.Address.Anonymous.ullLong;
                     let address = format!(
                         "{:02X}:{:02X}:{:02X}:{:02X}:{:02X}:{:02X}",
@@ -382,17 +392,17 @@ pub fn discover_platform_devices(
                     );
                     let mut services = [GUID::from_u128(0); 16];
                     let mut service_count = services.len() as u32;
-                    let rc = BluetoothEnumerateInstalledServices(
+                    let rc = if all { 1 } else { BluetoothEnumerateInstalledServices(
                         radio,
                         &info,
                         &mut service_count,
                         services.as_mut_ptr(),
-                    );
+                    ) };
                     let supports_spp = rc == 0
                         && services[..(service_count as usize).min(services.len())]
                             .iter()
                             .any(|g| guid_eq(g, &SPP_GUID));
-                    if supports_spp || info.fRemembered != 0 || info.fConnected != 0 {
+                    if all || supports_spp || info.fRemembered != 0 || info.fConnected != 0 {
                         let entry = DiscoveredDevice {
                             address: address.clone(),
                             name: name.clone(),
@@ -400,8 +410,8 @@ pub fn discover_platform_devices(
                             paired: info.fRemembered != 0 || info.fAuthenticated != 0,
                             mock: false,
                         };
-                        if !found.iter().any(|d| d.address == entry.address) {
-                            found.push(entry);
+                        if !found.iter().any(|(d, _)| d.address == entry.address) {
+                            found.push((entry, info.fConnected != 0));
                         }
                     }
                 }

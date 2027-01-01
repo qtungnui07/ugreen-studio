@@ -329,6 +329,7 @@ struct Inner {
     /// Last device the user connected to; kept for automatic reconnection.
     target: Mutex<Option<Target>>,
     auto_reconnect: AtomicBool,
+    wired_audio: AtomicBool,
     prefs_path: Option<PathBuf>,
     cancel_scan: AtomicBool,
     shutdown: AtomicBool,
@@ -744,6 +745,8 @@ impl Inner {
             return;
         }
 
+        // Pause retries during wired playback without changing saved preferences.
+        if self.wired_audio.load(Ordering::SeqCst) { return; }
         // 2) Reconnect path.
         if self.phase() == ConnectionPhase::Reconnecting {
             let due = {
@@ -821,6 +824,10 @@ pub struct DeviceManager {
 }
 
 impl DeviceManager {
+    pub fn set_wired_audio(&self, present: bool) {
+        self.inner.wired_audio.store(present, Ordering::SeqCst);
+    }
+
     /// Create the manager and start its background supervisor thread.
     pub fn new(on_change: Arc<dyn Fn(DeviceSnapshot) + Send + Sync>) -> Arc<Self> {
         Self::with_preferences(on_change, None)
@@ -853,6 +860,7 @@ impl DeviceManager {
             session: Mutex::new(None),
             target: Mutex::new(None),
             auto_reconnect: AtomicBool::new(prefs.auto_reconnect),
+            wired_audio: AtomicBool::new(false),
             prefs_path,
             cancel_scan: AtomicBool::new(false),
             shutdown: AtomicBool::new(false),

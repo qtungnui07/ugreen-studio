@@ -7,6 +7,7 @@
 use device_manager::DeviceManager;
 mod custom_eq;
 mod spectrum;
+mod usb;
 use shared_models::{
     AncMode, AppError, AppInfo, BatteryInfo, ConnectionStatus, DeviceInfo, DeviceSnapshot,
     DeviceState, DiscoveredDevice, DualLinkState, EqPreset, FeatureSupport,
@@ -16,6 +17,24 @@ use tauri::{Emitter, Manager, State};
 
 /// Name of the event that carries [`DeviceSnapshot`] to the frontend.
 const SNAPSHOT_EVENT: &str = "device://snapshot";
+
+#[tauri::command]
+async fn bluetooth_audio() -> Result<Vec<(DiscoveredDevice, bool)>, String> {
+    #[cfg(windows)]
+    return tauri::async_runtime::spawn_blocking(bluetooth_core::discover_audio)
+        .await.map_err(|e| e.to_string())?.map_err(|e| e.to_string());
+    #[cfg(not(windows))]
+    Err("Bluetooth discovery requires Windows".into())
+}
+
+#[tauri::command]
+fn bluetooth_settings() -> Result<(), String> {
+    #[cfg(windows)]
+    return std::process::Command::new("explorer.exe").arg("ms-settings:bluetooth")
+        .spawn().map(|_| ()).map_err(|e| e.to_string());
+    #[cfg(not(windows))]
+    Err("Open Bluetooth settings".into())
+}
 
 struct AppState {
     manager: Arc<DeviceManager>,
@@ -193,6 +212,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             custom_eq::windows_eq,
             spectrum::output_bands,
+            usb::max5c_usb,
+            bluetooth_audio,
+            bluetooth_settings,
             scan_devices,
             stop_scan,
             connect_device,

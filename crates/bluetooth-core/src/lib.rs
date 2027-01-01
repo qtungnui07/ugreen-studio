@@ -13,7 +13,7 @@ pub mod mock;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use windows::{connect_platform, discover_platform_devices};
+pub use windows::{connect_platform, discover_audio, discover_platform_devices};
 
 #[cfg(target_os = "macos")]
 mod macos;

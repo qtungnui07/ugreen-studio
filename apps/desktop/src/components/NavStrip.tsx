@@ -35,11 +35,13 @@ const NAV: NavItem[] = [
 /** Slim top strip: brand, section navigation, connection state and device actions. */
 export function NavStrip({
   current,
+  usb,
   onNavigate,
   onOpenConnect,
   controller,
 }: {
   current: ViewId;
+  usb: boolean;
   onNavigate: (view: ViewId) => void;
   onOpenConnect: () => void;
   controller: DeviceController;
@@ -50,9 +52,7 @@ export function NavStrip({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-ink">
-        <span className="grid h-7 w-7 place-items-center rounded-[9px] border border-line bg-panel text-accent backdrop-blur">
-          <Headphones className="h-4 w-4" strokeWidth={1.9} />
-        </span>
+        <AudioLines size={25} strokeWidth={2.6} aria-hidden />
         <span>UGREEN Studio</span>
       </div>
 
@@ -61,6 +61,7 @@ export function NavStrip({
         className="flex flex-wrap items-center gap-0.5 rounded-full border border-line bg-panel p-1 backdrop-blur"
       >
         {NAV.map((item) => {
+          if (usb && !connected && (item.id === "noise" || item.id === "audio")) return null;
           const Icon = item.icon;
           const active = current === item.id;
           return (
@@ -84,8 +85,8 @@ export function NavStrip({
       </nav>
 
       <div className="flex items-center gap-2">
-        <StatusPill connection={snapshot?.connection} />
-        <Hint label={connected ? "Re-read state from the headphones" : "Connect headphones to refresh"}>
+        {usb && !connected ? <span className="text-xs text-accent">USB connected</span> : <StatusPill connection={snapshot?.connection} />}
+        {(!usb || connected) && <Hint label={connected ? "Re-read state from the headphones" : "Connect headphones to refresh"}>
           <Button
             variant="secondary"
             size="iconSm"
@@ -96,7 +97,7 @@ export function NavStrip({
           >
             {refreshing ? null : <RefreshCw className="h-3.5 w-3.5" />}
           </Button>
-        </Hint>
+        </Hint>}
         <Button variant="secondary" size="sm" onClick={onOpenConnect} aria-label="Select headphones">
           <Bluetooth className="h-3.5 w-3.5 text-accent" />
           Devices

@@ -34,6 +34,7 @@ function windows(values: number[] | null = null, disable = false) {
 }
 
 export function CustomEq({ device }: {device: string}) {
+  const previewOnly = device === "max5c-usb" || device.startsWith("preview:");
   const draft = `${key}.draft.${device}`;
   const [values, setValues] = useState<number[]>(() => {
     try { return JSON.parse(localStorage.getItem(draft) ?? 'null') ?? flat; } catch { return flat; }
@@ -52,13 +53,13 @@ export function CustomEq({ device }: {device: string}) {
   const url = useRef("");
   useEffect(() => {
     let live = true;
-    void windows().then(s => { if (live) setStatus(s); });
+    if (!previewOnly) void windows().then(s => { if (live) setStatus(s); });
     return () => {
       live = false;
       void graph.current?.ctx.close();
       URL.revokeObjectURL(url.current);
     };
-  }, []);
+  }, [previewOnly]);
   useEffect(() => { graph.current?.update(enabled ? values : flat); }, [values, enabled]);
   useEffect(() => {
     try { localStorage.setItem(draft, JSON.stringify(values)); } catch { setError('Cannot save EQ draft'); }
@@ -141,12 +142,12 @@ export function CustomEq({ device }: {device: string}) {
       <audio controls ref={player} className="h-10 flex-1" onPlay={()=>void graph.current?.ctx.resume()} onError={()=>setError("Cannot play this file. Try MP3 or WAV.")}/>
     </div>
     {error && <p role="alert">{error}</p>}
-    <fieldset disabled={busy} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+    {previewOnly ? <p className="text-ink-dim">Local preview only. Windows-wide EQ requires an Equalizer APO profile for this output.</p> : <fieldset disabled={busy} className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
       <strong className="mr-auto">Windows · Equalizer APO</strong>
       <button className={button} onClick={()=>void apply("check")}>Recheck</button>
       <button className={button} aria-pressed={live} onClick={()=>live ? setLive(false) : void apply("apply")}>{live ? 'Live updates on · Pause' : 'Enable live EQ'}</button>
       <button className={button} onClick={()=>void apply("off")}>Disable Studio EQ</button>
       <p role="status" className="w-full text-ink-dim">{status}</p>
-    </fieldset>
+    </fieldset>}
   </Panel>;
 }

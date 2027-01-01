@@ -4,90 +4,28 @@
   --font-sans: "Sora", "Segoe UI", "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /*
-   * Dark-mode fallback palette. The active palette is applied per theme in the
-   * `:root` blocks below (light by default, dark when the OS prefers dark),
-   * matching the design tokens of the 3D studio layout.
-   */
-  --color-canvas: #070b10;
-  --color-panel: rgba(20, 28, 38, 0.62);
-  --color-panel-2: rgba(26, 36, 48, 0.72);
-  --color-panel-3: rgba(40, 53, 68, 0.78);
-  --color-line: rgba(160, 200, 215, 0.13);
-  --color-line-strong: rgba(160, 200, 215, 0.26);
-  --color-ink: #eef6f8;
-  --color-ink-dim: #98abb8;
-  --color-ink-faint: #71869a;
-  --color-accent: #52e0cd;
-  --color-accent-strong: #86f0e2;
-  --color-accent-ink: #04211d;
-  --color-warn: #f2b25c;
-  --color-danger: #f0756c;
-  --color-info: #7eb6f2;
-  --color-tooltip: #0d1016;
-
-  --radius-card: 22px;
+  --color-canvas: #060608;
+  --color-panel: #141417;
+  --color-panel-2: #202025;
+  --color-panel-3: #36363d;
+  --color-line: #ffffff1c;
+  --color-line-strong: #ffffff49;
+  --color-ink: #fbfbfc;
+  --color-ink-dim: #c4c4cb;
+  --color-ink-faint: #a1a1ac;
+  --color-accent: #bdffd8;
+  --color-accent-strong: #ddffeb;
+  --color-accent-ink: #09150e;
+  --color-warn: #f2bc75;
+  --color-danger: #ff9389;
+  --color-info: #afd5ff;
+  --color-tooltip: #19191e;
+  --radius-card: 20px;
 }
 
-/* Light palette (design defaults). Unlayered so it wins over the @theme layer. */
 :root {
-  color-scheme: light;
-  --app-glow: #ffe6f3;
-  --color-canvas: #f8f6ff;
-  --sky: linear-gradient(125deg,#e1eaff,#e9ddff 50%,#ffdfea);
-  --cloud: #fffaff;
-  --color-panel: rgba(255, 255, 255, 0.7);
-  --color-panel-2: rgba(255, 255, 255, 0.62);
-  --color-panel-3: rgba(16, 35, 43, 0.1);
-  --color-line: rgba(20, 50, 60, 0.14);
-  --color-line-strong: rgba(20, 50, 60, 0.28);
-  --color-ink: #362948;
-  --color-ink-dim: #5c506f;
-  --color-ink-faint: #706380;
-  --color-accent: #a32e69;
-  --color-accent-strong: #872457;
-  --color-accent-ink: #ffffff;
-  --color-warn: #946012;
-  --color-danger: #b93a31;
-  --color-info: #2b66a8;
-  --color-tooltip: #ffffff;
-  --color-shell: #9886b7;
-  --game-accent: #7b3fe4;
-  --game-accent-strong: #6a2fd4;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --app-glow: #382348;
-    --color-canvas: #191526;
-    --sky: linear-gradient(125deg,#252a54,#443263 50%,#552d51);
-    --cloud: #635184;
-    --color-panel: #302740eb;
-    --color-panel-2: #3a304ddd;
-    --color-panel-3: #463a58;
-    --color-line: rgba(160, 200, 215, 0.13);
-    --color-line-strong: rgba(160, 200, 215, 0.26);
-    --color-ink: #eef6f8;
-    --color-ink-dim: #d3c8e4;
-    --color-ink-faint: #b7accb;
-    --color-accent: #ffaace;
-    --color-accent-strong: #ffd0ea;
-    --color-accent-ink: #311731;
-    --color-warn: #f2b25c;
-    --color-danger: #f0756c;
-    --color-info: #7eb6f2;
-    --color-tooltip: #0d1016;
-    --color-shell: #b1a1d6;
-    --game-accent: #c5aaff;
-    --game-accent-strong: #b78bff;
-  }
-}
-
-/* Game mode shifts the accent to violet, as in the 3D studio design. */
-html[data-game] {
-  --color-accent: var(--game-accent);
-  --color-accent-strong: var(--game-accent-strong);
+  color-scheme: dark;
+  --app-glow: #17181d;
 }
 
 @layer base {
@@ -144,7 +82,7 @@ html[data-game] {
 @layer components {
   /* Full-page studio backdrop: soft accent glow over the canvas colour. */
   .app-bg {
-    background: radial-gradient(ellipse at 50% 40%, var(--app-glow), var(--color-canvas) 62%) var(--color-canvas);
+    background: radial-gradient(ellipse at 50% 0%, var(--app-glow), var(--color-canvas) 62%) var(--color-canvas);
   }
 
   /* Elevated surface: subtle top sheen over a translucent glass panel. */
@@ -168,18 +106,6 @@ html[data-game] {
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--color-ink) 7%, transparent);
     background: color-mix(in srgb, var(--color-ink) 5%, transparent);
-  }
-
-  /* Frosted quick-control card used by the studio dock. */
-  .glass-card {
-    border-radius: 18px;
-    border: 1px solid var(--color-line);
-    background: var(--color-panel);
-    padding: 14px;
-    backdrop-filter: blur(16px);
-    transition: transform 0.2s ease-out;
-    transform-style: preserve-3d;
-    will-change: transform;
   }
 
   /* Soft accent wash used behind detail panels. */
@@ -265,69 +191,8 @@ html[data-game] {
   }
 }
 
-.sky-stage, .glass-card, nav[aria-label="Sections"] {
-  box-shadow: 0 8px 28px -14px #6c418b45, inset 0 1px #ffffff45;
-}
-.sky-stage {
-  border-radius: 30px;
-  background: radial-gradient(circle at center, transparent 25%, var(--color-accent) 350%), var(--sky);
-  isolation: isolate;
-}
-.cloud-bank { position:absolute; bottom:0; width:100%; height:30%; color:var(--cloud); }
-.sky-art::before, .sky-art::after {
-  content:""; position:absolute; inset:-20%;
-  background:radial-gradient(ellipse at 30% 50%, #82dcff36, transparent 40%);
-}
-.sky-art::after { background:radial-gradient(ellipse at 75% 38%, #ffa6dd38, transparent 35%); }
-@keyframes sky-shift { from { transform:translate(-12%,8%); } to { transform:translate(14%,-10%); } }
-@keyframes clouds-slide { from { transform:translateX(-5%); } to { transform:translateX(5%); } }
-@media(prefers-reduced-motion:no-preference) {
-  .sky-art::before, .sky-art::after { animation:sky-shift 11s ease-in-out infinite alternate; }
-  .sky-art::after { animation-delay:-9s; animation-duration:15s; }
-  .cloud-bank { width:120%; left:-10%; animation:clouds-slide 10s ease-in-out infinite alternate; }
-}
-.cloud-pal, .sky-note, .twinkle { position:absolute; }
-.cloud-pal {
-  width:clamp(64px,12%,140px); left:13%; top:47%;
-  filter:drop-shadow(0 8px 7px #55277525);
-}
-.sky-note { right:20%; top:38%; color:var(--color-accent); rotate:16deg; }
-.twinkle { color:white; filter:drop-shadow(0 1px 4px #ad68b455); }
-.twinkle:nth-child(even) { color:#ffbc52; }
-.pair-button {
-  border-radius:999px; padding:0 24px; height:42px;
-  box-shadow:0 6px 15px -4px #8f367767, inset 0 2px #ffffff42;
-}
-.glass-card { border-radius:22px; padding:16px; }
-.glass-card button { border-radius:14px; }
-.glass-card button[aria-pressed=false] { background:var(--color-panel-2); }
-.glass-card button:disabled { opacity:.72; }
-.dock-icon { padding:6px; border-radius:11px; color:#275f78; background:#cdeeff; }
-.glass-card:nth-child(2) .dock-icon { color:#644297; background:#e7dbff; }
-.glass-card:nth-child(3) .dock-icon { color:#963360; background:#ffdaea; }
-nav [aria-current=page] { background:var(--color-accent); color:var(--color-accent-ink); }
 @media(max-width:990px) {
   nav[aria-label="Sections"] { order:3; width:100%; justify-content:center; }
-}
-@media(max-width:650px) {
-  .cloud-pal { left:3%; }
-  .sky-note { right:6%; }
-}
-@keyframes drift { 50% { translate:0 -10px; rotate:-5deg; } }
-@keyframes wink { 46%,54% { scale:1; } 50% { scale:1 .08; } }
-@keyframes glint { 50% { scale:.48; opacity:.45; rotate:40deg; } }
-@keyframes pop { from { scale:.94; opacity:0; translate:0 12px; } }
-@media(prefers-reduced-motion:no-preference) {
-  .cloud-pal, .sky-note { animation:drift 5s ease-in-out infinite; }
-  .sky-note { animation-delay:-2s; }
-  .blink { transform-box:fill-box; transform-origin:center; animation:wink 4s infinite; }
-  .twinkle { animation:glint 3.6s ease-in-out infinite; }
-  .glass-card, nav [aria-current=page] svg { animation:pop .42s cubic-bezier(.2,.9,.34,1.32) backwards; }
-  .glass-card:nth-child(2) { animation-delay:.07s; }
-  .glass-card:nth-child(3) { animation-delay:.14s; }
-  .pair-button, nav button, .glass-card button { transition:scale .18s, translate .18s, background-color .2s; }
-  :is(.pair-button, nav button, .glass-card button):enabled:hover { translate:0 -2px; }
-  :is(.pair-button, nav button, .glass-card button):enabled:active { scale:.95; }
 }
 @media(prefers-reduced-motion:reduce) {
   .rise, .shimmer { animation:none; }
@@ -355,15 +220,10 @@ nav [aria-current=page] { background:var(--color-accent); color:var(--color-acce
 @keyframes reveal-stage {
   from { opacity:0; scale:.9; translate:0 12px; }
 }
-@keyframes meteor {
-  0%, 72% { opacity:0; transform:translate(0,0) rotate(-32deg); }
-  77% { opacity:.85; }
-  88%,100% { opacity:0; transform:translate(-190px,119px) rotate(-32deg); }
-}
 @keyframes veil { from { opacity:0; } }
 @media (prefers-reduced-motion:no-preference) {
   main { --ease-out:cubic-bezier(.2,.8,.22,1); --spring:cubic-bezier(.2,.86,.3,1.32); }
-  main > .rise, .sky-stage.rise { animation:page-in .34s var(--ease-out) backwards; }
+  main > .rise, .studio-stage.rise { animation:page-in .34s var(--ease-out) backwards; }
   main > .rise :is(.surface, .grid > button[aria-pressed]) {
     animation:panel-in .35s var(--ease-out) backwards;
     animation-delay:70ms;
@@ -389,11 +249,54 @@ nav [aria-current=page] { background:var(--color-accent); color:var(--color-acce
   main input[type=range]:active::-webkit-slider-thumb { scale:1.24; }
   main svg polyline[pathLength] { stroke-dasharray:1; animation:trace-curve .62s var(--ease-out) .15s backwards; }
   main [aria-pressed=true] svg polyline[pathLength] { animation-duration:.45s; animation-delay:0s; }
-  .sky-stage canvas { animation:reveal-stage .72s var(--ease-out) backwards; }
-  .sky-art .meteor {
-    position:absolute; width:92px; height:2px; left:85%; top:17%; opacity:0;
-    background:linear-gradient(90deg,#fff,transparent); border-radius:100%;
-    filter:drop-shadow(0 0 4px #fff); animation:meteor 8s linear infinite;
-  }
-  .sky-art .meteor + .meteor { left:32%; top:24%; width:58px; animation-delay:-4s; animation-duration:11s; }
+  .studio-stage canvas { animation:reveal-stage .72s var(--ease-out) backwards; }
+
 }
+
+.studio-stage {
+  isolation: isolate;
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 54%, #343942, #101116 49%, #09090b 78%);
+}
+.studio-stage [role=img][aria-label^="Rotatable"] {
+  background: radial-gradient(closest-side, transparent 81%, #ffffff24 81.3%, transparent 81.7%, transparent 88%, #ffffff0e 88.4%, transparent 89%);
+}
+.glass-card, .surface, nav[aria-label="Sections"] {
+  background: linear-gradient(165deg, #1c1c21, #101013);
+  border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px #ffffff09, 0 12px 30px -16px #000b;
+}
+.glass-card { border-radius: 20px; padding: 16px; }
+.glass-card h2 { font-size: 12px; letter-spacing: .13em; text-transform: uppercase; }
+.dock-icon { padding: 5px; color: var(--color-ink-dim); }
+.glass-card button[aria-pressed=false], .mode-row { background: #ffffff05; }
+.glass-card button[aria-pressed=false]:enabled:hover { background: #ffffff14; }
+.mode-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--color-line); font-size: 13px; }
+.mode-row button { margin-left: auto; }
+nav [aria-current=page], [role=switch][data-state=checked] { background: #fbfbfc; color: #09090b; }
+.pair-button { border-radius: 99px; height: 44px; padding: 0 24px; }
+.preset-art { background: #09090b; width: 100%; border-radius: 11px; margin-bottom: 14px; stroke: #ffffff80; stroke-width: .65; fill: none; }
+[aria-pressed=true] .preset-art { stroke: #bdffd8cc; }
+@media(prefers-reduced-motion:no-preference) {
+  .glass-card { animation: panel-in .48s var(--ease-out) backwards; }
+  .glass-card:nth-child(2) { animation-delay: .09s; }
+  .glass-card:nth-child(3) { animation-delay: .18s; }
+  .preset-art path { transition: translate .4s ease; }
+  button:hover .preset-art path:nth-child(odd) { translate: 0 -4px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan-ring { position: absolute; width: 280px; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; animation: scan-wave 4.2s linear infinite; }
+  .bt-trace { stroke-dasharray: 26 104; animation: bt-flow 3s ease-in-out infinite; filter: drop-shadow(0 0 1.4px #bdffd8); }
+  .device-enter { animation: device-in .38s ease-out backwards; }
+}
+.bt-beacon { display: grid; place-items: center; --wave-opacity: .25; }
+.bt-beacon[data-scanning=true] { --wave-opacity: .55; }
+@keyframes bt-flow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: -102; } }
+@keyframes scan-wave {
+  from { transform: scale(.26); opacity: 0; }
+  16% { opacity: var(--wave-opacity); }
+  to { transform: scale(1.04); opacity: 0; }
+}
+@keyframes device-in { from { opacity: 0; transform: translateY(9px); } }

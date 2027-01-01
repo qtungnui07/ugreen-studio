@@ -19,7 +19,7 @@ const SNAPSHOT_EVENT = "device://snapshot";
  * `device://snapshot` events). Actions never patch state optimistically; each
  * one is awaited and the confirmed snapshot is rendered when it arrives.
  */
-export function useDevice() {
+export function useDevice(usb: boolean | undefined, preferred?: string) {
   const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [devices, setDevices] = useState<DiscoveredDevice[]>([]);
@@ -30,6 +30,21 @@ export function useDevice() {
   const [notice, setNotice] = useState<string | null>(null);
   const pendingRef = useRef<string | null>(null);
   const startupChecked = useRef(false);
+  const wired = useRef(false);
+  const automatic = useRef(false);
+  useEffect(() => {
+    if (usb === undefined || wired.current === usb) return;
+    wired.current = usb;
+    startupChecked.current = false;
+    if (usb) {
+      if (startupScan.current) void api.stopScan().catch(() => undefined);
+      startupScan.current = false;
+      if (automatic.current) setError(null);
+      setNotice(null);
+    } else {
+      setScanned(false);
+    }
+  }, [usb]);
   const startupScan = useRef(false);
 
   useEffect(() => {
@@ -89,7 +104,7 @@ export function useDevice() {
         }
         return true;
       } catch (e) {
-        setError(normalizeError(e));
+        if (!(label === "Connecting" && automatic.current && wired.current)) setError(normalizeError(e));
         return false;
       } finally {
         pendingRef.current = null;
@@ -119,7 +134,7 @@ export function useDevice() {
       return found;
     } catch (e) {
       setDevices([]);
-      setError(normalizeError(e));
+      if (!startup || !wired.current) setError(normalizeError(e));
       return [];
     } finally {
       setScanning(false);
@@ -136,7 +151,8 @@ export function useDevice() {
   }, []);
 
   const connect = useCallback(
-    async (address: string, name: string | null) => {
+    async (address: string, name: string | null, auto = false) => {
+      automatic.current = auto;
       startupScan.current = false;
       setNotice(null);
       const ok = await run("Connecting", () => api.connectDevice(address, name));
@@ -147,26 +163,33 @@ export function useDevice() {
   );
 
   useEffect(() => {
-    if (!snapshot) return;
+    if (!snapshot || usb !== false) return;
     const { phase, autoReconnect } = snapshot.connection;
-    const eligible = phase === "disconnected" && autoReconnect;
+    const eligible = (phase === "disconnected" || phase === "error") && autoReconnect;
     if (!eligible) startupScan.current = false;
     if (startupChecked.current) return;
+    if (scanned || pendingRef.current) return;
     startupChecked.current = true;
-    if (!eligible || scanned || pendingRef.current) return;
+    if (!eligible) return;
 
     void scan(false, true).then((found) => {
-      if (!startupScan.current) return;
+      if (!startupScan.current || wired.current) return;
       startupScan.current = false;
       const paired = found.filter((device) => device.paired && !device.mock);
+      if (preferred) {
+        const match = paired.find(d => d.address === preferred);
+        if (match) void connect(match.address, match.name, true);
+        else setNotice("Saved headphones unavailable. Select a device in Devices & color.");
+        return;
+      }
       const [target] = paired;
       if (target && paired.length === 1) {
-        void connect(target.address, target.name);
+        void connect(target.address, target.name, true);
       } else if (paired.length > 1) {
         setNotice("Multiple paired headphones found. Choose one in Connect headphones.");
       }
     });
-  }, [snapshot, scanned, scan, connect]);
+  }, [snapshot, scanned, scan, connect, usb, pending, preferred]);
 
   const disconnect = useCallback(async () => {
     startupScan.current = false;

@@ -2,7 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 // Approximate HP203 dimensions in mm. Cup profiles run from the ear outwards.
-export function buildMax5c(root: T.Group) {
+export function buildMax5c(root: T.Group, tint = "#292a2e") {
   const model = new T.Group();
   model.scale.setScalar(0.017);
   root.add(model);
@@ -12,6 +12,11 @@ export function buildMax5c(root: T.Group) {
   const abs = finish(0x292a2e, 0.44);
   const edge = finish(0x17181a, 0.35);
   const leather = finish(0x1b1a1c, 0.54);
+  if (tint !== "#292a2e") {
+    abs.color.set(tint);
+    edge.color.set(tint).multiplyScalar(.65);
+    leather.color.set(tint).multiplyScalar(.78);
+  }
   const bronze = finish(0xd99e73, 0.29, 0.64);
   const grille = finish(0x08090a, 0.94);
   const silver = finish(0x969799, 0.42, 0.25);

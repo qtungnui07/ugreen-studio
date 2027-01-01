@@ -8,11 +8,12 @@ import { EQ_META } from "@/lib/labels";
 import { EQ_PRESETS, type EqPreset } from "@/lib/types";
 import { cn, hexByte } from "@/lib/utils";
 
-export function Equalizer({ controller }: { controller: DeviceController }) {
+export function Equalizer({ controller, wired }: { controller: DeviceController; wired: boolean }) {
   const { snapshot, connected, canControl, pending, setEq } = controller;
   const [target, setTarget] = useState<EqPreset | null>(null);
   const state = snapshot?.state;
   const current = state?.eqPreset;
+  const device = wired ? "max5c-usb" : snapshot?.connection.address ?? "local";
 
   const apply = async (preset: EqPreset) => {
     if (!canControl) return;
@@ -29,11 +30,11 @@ export function Equalizer({ controller }: { controller: DeviceController }) {
       <PageHeader
         eyebrow="Equalizer"
         title="Sound profile"
-        description="Preview a custom mix locally or choose one of eight presets stored on your headphones. Both effects can stack."
+        description={wired ? "USB audio ? Preview local files and save your mix. Hardware presets require Bluetooth." : "Preview a custom mix locally or choose one of eight presets stored on your headphones. Both effects can stack."}
       />
-      <CustomEq key={snapshot?.connection.address ?? 'local'} device={snapshot?.connection.address ?? 'local'} />
+      <CustomEq key={device} device={device} />
 
-      {!connected ? <DisconnectedNotice /> : null}
+      {!wired && !connected ? <DisconnectedNotice /> : null}
 
       {!snapshot ? (
         <Panel className="mt-4 h-44">
@@ -93,7 +94,17 @@ export function Equalizer({ controller }: { controller: DeviceController }) {
                     canControl && !isActive && "active:scale-[0.995]",
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <svg viewBox="0 0 200 78" className="preset-art" aria-hidden>
+                    {Array.from({ length: 20 }, (_, n) => (
+                      <path key={n} d={Array.from({ length: 61 }, (_, i) => {
+                        const a = i / 60;
+                        const phase = EQ_PRESETS.indexOf(preset) * 0.83;
+                        const y = 30 + n * 0.95 + Math.sin(a * (7 + phase) + phase + n * 0.08) * 22 * Math.sin(Math.PI * a);
+                        return `${i ? "L" : "M"}${(a * 200).toFixed(1)} ${y.toFixed(1)}`;
+                      }).join(" ")} />
+                    ))}
+                  </svg>
+                  <div className="flex w-full items-start justify-between gap-2">
                     <div>
                       <div className="text-[14px] font-semibold tracking-tight text-ink">{meta.label}</div>
                       <p className="mt-0.5 min-h-[34px] text-[12px] leading-snug text-ink-dim">{meta.tagline}</p>
